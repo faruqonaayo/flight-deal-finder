@@ -47,7 +47,7 @@ class FlightSearch:
             print(err)
             return ""
 
-    def find_flights(self, origin_city_code, destination_city_code, departure_date, return_date):
+    def find_flights(self, origin_city_code, destination_city_code, departure_date, return_date, is_direct = True):
         cheap_flight_url = AMADEUS_URL + "/v2/shopping/flight-offers"
 
         headers = {
@@ -60,7 +60,7 @@ class FlightSearch:
             "departureDate": departure_date.strftime("%Y-%m-%d"),
             "returnDate": return_date.strftime("%Y-%m-%d"),
             "adults": 1,
-            "nonStop": "true",
+            "nonStop": str(is_direct).lower(),
             "currencyCode": "CAD",
             "max": "10",
         }

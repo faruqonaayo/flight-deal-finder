@@ -3,7 +3,7 @@ import os
 
 from requests import HTTPError
 
-SHEETY_URL = "https://api.sheety.co/08b06052580214a4751cc022960b9f04/flightDeals/prices"
+SHEETY_URL = "https://api.sheety.co/08b06052580214a4751cc022960b9f04/flightDeals"
 
 SHEETY_HEADERS = {
     "Authorization": f"Basic {os.getenv("sheety_token")}",
@@ -12,7 +12,8 @@ SHEETY_HEADERS = {
 class DataManager:
     #This class is responsible for talking to the Google Sheet.
     def __init__(self):
-        self.records = []
+        self.price_records = []
+        self.user_records = []
         self.get_sheet_data()
 
     def get_sheet_data(self):
@@ -21,10 +22,17 @@ class DataManager:
         :return:
         """
         try:
-            response = requests.get(url=SHEETY_URL, headers=SHEETY_HEADERS)
-            response.raise_for_status()
-            data = response.json()
-            self.records = data["prices"]
+            prices_response = requests.get(url=SHEETY_URL+"/prices", headers=SHEETY_HEADERS)
+            prices_response.raise_for_status()
+            prices_data = prices_response.json()
+            print(prices_data)
+            self.price_records = prices_data["prices"]
+
+            users_response = requests.get(url=SHEETY_URL+"/users", headers=SHEETY_HEADERS)
+            users_response.raise_for_status()
+            users_data = users_response.json()
+            print(users_data)
+            self.user_records = users_data["users"]
         except HTTPError as err:
             print("There was an error getting data")
             print(err)
@@ -37,8 +45,10 @@ class DataManager:
 
     def update_iata(self, index, update):
         try:
-            self.records[index] = update
-            update_url = SHEETY_URL + f"/{update["id"]}"
+            self.price_records[index] = update
+            update_url = SHEETY_URL+"/prices" + f"/{update["id"]}"
+            print("updating data")
+            print(update)
 
             update_data = {"price": update}
 
